@@ -1,0 +1,225 @@
+@import "tailwindcss";
+
+/*
+ * Dark mode follows the system, unless Light or Dark has been chosen, which
+ * sets data-theme on <html> (see features/theme).
+ */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  color-scheme: light dark;
+  /*
+   * Secondary text, at least 4.5:1 on the panes and on their tinted rows.
+   * The focus ring, solid so it's clear on any surface.
+   */
+  --muted: oklch(0.5 0 0);
+  --ring: var(--color-neutral-900);
+  /*
+   * Each frame's colour, and light's. In light mode they're dark enough to
+   * read as text on white (4.5:1); in dark mode the brighter shades are.
+   */
+  --frame-1: var(--color-violet-600);
+  --frame-2: var(--color-teal-700);
+  --frame-3: var(--color-fuchsia-600);
+  --frame-4: var(--color-sky-700);
+  --frame-5: var(--color-lime-700);
+  --frame-6: var(--color-orange-700);
+  --light: var(--color-amber-600);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-geist-sans);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+    --muted: var(--color-neutral-400);
+    --ring: var(--color-white);
+    --frame-1: var(--color-violet-400);
+    --frame-2: var(--color-teal-500);
+    --frame-3: var(--color-fuchsia-500);
+    --frame-4: var(--color-sky-500);
+    --frame-5: var(--color-lime-500);
+    --frame-6: var(--color-orange-500);
+    --light: var(--color-amber-500);
+  }
+}
+
+:root[data-theme="dark"] {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --muted: var(--color-neutral-400);
+  --ring: var(--color-white);
+  --frame-1: var(--color-violet-400);
+  --frame-2: var(--color-teal-500);
+  --frame-3: var(--color-fuchsia-500);
+  --frame-4: var(--color-sky-500);
+  --frame-5: var(--color-lime-500);
+  --frame-6: var(--color-orange-500);
+  --light: var(--color-amber-500);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/*
+ * Motion. Fades run for everyone; movement, scale and blur only without the
+ * reduced-motion preference. Interactive state uses transitions, which
+ * reverse when interrupted; keyframes are only for entrances that run once.
+ */
+
+/* The focus ring for the keyboard: a solid outline just outside the control. */
+@utility focus-ring {
+  outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* The same around a field, while anything in it has focus. */
+@utility focus-ring-within {
+  &:focus-within {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* A pressed button shrinks a touch. Give the element a transition that includes scale. */
+@utility press {
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(:disabled):active {
+      scale: 0.96;
+    }
+  }
+}
+
+/* Something arriving that's worth noticing: a verdict, a hint, a toast, an opened activity. */
+@utility animate-enter {
+  animation: fade-in 300ms ease-out both;
+  @media (prefers-reduced-motion: no-preference) {
+    animation-name: enter;
+  }
+}
+
+/* Something that appears often, such as the inspector for a new selection: a quick fade. */
+@utility animate-appear {
+  animation: fade-in 150ms ease-out both;
+}
+
+@theme {
+  --animate-fade-in: fade-in 300ms ease-out both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    filter: blur(4px);
+  }
+}
+
+/* Menus open from their button, and close quicker than they open. */
+[popover] {
+  opacity: 0;
+  transition-property: opacity, display, overlay;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+[popover]:popover-open {
+  opacity: 1;
+  transition-duration: 200ms;
+}
+
+@starting-style {
+  [popover]:popover-open {
+    opacity: 0;
+  }
+}
+
+/* Dialogs, and the dimming behind them, the same way. */
+dialog,
+dialog::backdrop {
+  opacity: 0;
+  transition-property: opacity, display, overlay;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog[open],
+dialog[open]::backdrop {
+  opacity: 1;
+  transition-duration: 200ms;
+}
+
+@starting-style {
+  dialog[open],
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [popover] {
+    translate: 0 4px;
+    transition-property: opacity, translate, display, overlay;
+  }
+
+  [popover]:popover-open {
+    translate: 0 0;
+  }
+
+  @starting-style {
+    [popover]:popover-open {
+      translate: 0 4px;
+    }
+  }
+
+  dialog {
+    scale: 0.96;
+    transition-property: opacity, scale, display, overlay;
+  }
+
+  dialog[open] {
+    scale: 1;
+  }
+
+  @starting-style {
+    dialog[open] {
+      scale: 0.96;
+    }
+  }
+}
